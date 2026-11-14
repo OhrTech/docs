@@ -27,6 +27,10 @@ const samples = {
 	ListInstalledApps: 'var apps = await api.ListInstalledAppsAsync("dev_3swt6f457299btzpw1bxx4wf0q");',
 	RequestCheckIn: 'var checkIn = await api.RequestCheckInAsync("dev_3swt6f457299btzpw1bxx4wf0q");',
 	ListFleets: 'var fleets = await api.ListFleetsAsync();',
+	WipeDevice:
+		'var wipe = await api.WipeDeviceAsync("dev_3swt6f457299btzpw1bxx4wf0q", new WipeDeviceRequest\n{\n    Confirm = "dev_3swt6f457299btzpw1bxx4wf0q",\n    ExpiresInHours = 72,\n    Reason = "Reported stolen",\n});',
+	ListWipes: 'var wipes = await api.ListWipesAsync("dev_3swt6f457299btzpw1bxx4wf0q");',
+	CancelWipe: 'await api.CancelWipeAsync("dev_3swt6f457299btzpw1bxx4wf0q", "tsk_3f3mp3pjjs9t3vdhemwfsa3c69");',
 	ListAdbSessions: 'var sessions = await api.ListAdbSessionsAsync("dev_3swt6f457299btzpw1bxx4wf0q");',
 	OpenAdbSession:
 		'// The ohr command line tool opens ADB sessions and runs the encrypted tunnel:\n//   ohr adb connect A0000A00042\n' +

@@ -45,6 +45,26 @@ static async Task ListFleets(OhrManagementClient api, string adbPublicKey, strin
     var fleets = await api.ListFleetsAsync();
 }
 
+static async Task WipeDevice(OhrManagementClient api, string adbPublicKey, string clientKey)
+{
+    var wipe = await api.WipeDeviceAsync("dev_3swt6f457299btzpw1bxx4wf0q", new WipeDeviceRequest
+    {
+        Confirm = "dev_3swt6f457299btzpw1bxx4wf0q",
+        ExpiresInHours = 72,
+        Reason = "Reported stolen",
+    });
+}
+
+static async Task ListWipes(OhrManagementClient api, string adbPublicKey, string clientKey)
+{
+    var wipes = await api.ListWipesAsync("dev_3swt6f457299btzpw1bxx4wf0q");
+}
+
+static async Task CancelWipe(OhrManagementClient api, string adbPublicKey, string clientKey)
+{
+    await api.CancelWipeAsync("dev_3swt6f457299btzpw1bxx4wf0q", "tsk_3f3mp3pjjs9t3vdhemwfsa3c69");
+}
+
 static async Task ListAdbSessions(OhrManagementClient api, string adbPublicKey, string clientKey)
 {
     var sessions = await api.ListAdbSessionsAsync("dev_3swt6f457299btzpw1bxx4wf0q");

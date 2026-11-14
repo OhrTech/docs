@@ -19,9 +19,10 @@ permission in the OhrTech Portal and the very next call follows it.
 | `SendPush` | Send [push messages](/device-sdk/server/send-push/) to your apps on your devices, and follow them | Every member | When granted |
 | `RemoteControl` | Open, join and end remote control sessions | When granted | When granted |
 | `RemoteAdb` | Open and end remote ADB sessions, and run shell commands | When granted | When granted |
+| `WipeDevices` | [Wipe devices](/management-api/guides/wipe/) (factory reset) and cancel wipes | When granted | When granted |
 
 A person can do through the API exactly what they can do in the OhrTech Portal: every member holds
-the first six, and `RemoteControl` and `RemoteAdb` are granted per member. A service account holds
+the first seven, and `RemoteControl`, `RemoteAdb` and `WipeDevices` are granted per member. A service account holds
 only what you grant it.
 
 ## Limit a service account

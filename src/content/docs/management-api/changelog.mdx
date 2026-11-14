@@ -7,6 +7,17 @@ description: Changes to the Management API. Within v1 the API only adds.
 Anything else becomes `v2`, served alongside `v1`. The OpenAPI document's history is in the
 [management-api repository](https://github.com/OhrTech/management-api/commits/main/openapi.json).
 
+## 2026-11-14: remote wipe
+
+- `POST /v1/devices/{deviceId}/wipe` erases a device back to its first start. `confirm` is the
+  device's id or IMEI; `expiresInHours` (1 to 168, default 24) is how long the wipe waits for a device
+  that is offline; `reason` is for your records. `GET /v1/devices/{deviceId}/wipes` lists a device's
+  wipes, and `DELETE /v1/devices/{deviceId}/wipes/{wipeId}` cancels one the device hasn't received.
+- A new permission, `WipeDevices`, which nobody holds until it is granted, people included.
+- Devices need OhrTech Agent 1065 or later. OhrTech.Management 2.5.0 adds `WipeDeviceAsync`,
+  `ListWipesAsync` and `CancelWipeAsync`.
+- See [wipe a device](/management-api/guides/wipe/).
+
 ## 2026-11-11: child fleets get their parent's apps and OS versions
 
 - A device gets the apps of its fleet and of every fleet above it, as it already did settings.

@@ -1,0 +1,116 @@
+---
+title: Wipe a device
+description: Erase a lost, stolen or reassigned device back to its first start, from your own code. It enrols again by itself and gets its fleet's apps and settings back.
+---
+
+import { Tabs, TabItem } from '@astrojs/starlight/components';
+
+A wipe is a factory reset you start remotely: for a device that was lost or stolen, or before
+it goes to someone else. The device erases everything on it and restarts as it was out of the box.
+
+**What goes:** every app's data, files and accounts, the keys apps keep in the device's secure
+hardware, and its **Wi-Fi networks**.
+
+**What stays:** the operating system, and the device's place in your organisation. After restarting,
+it enrols again by itself, as the same device in the same fleet, and gets its fleet's apps and
+settings back. That needs a network: mobile data, or Ethernet. A device that reaches the internet only
+over Wi-Fi stays offline after a wipe until someone at the device joins it to a Wi-Fi network.
+
+## Who may wipe
+
+A wipe needs the `WipeDevices` [permission](/management-api/permissions/). Nobody holds it until it
+is granted, people included: grant it in the OhrTech Portal under Members or Service accounts, only
+to those who need it. People who hold it also see a Wipe tab on each device in the portal.
+
+## Wipe a device
+
+`confirm` must be the device's id or its IMEI, so a wipe never goes to the wrong device by mistake.
+The call answers the wipe at once (201), `pending`. A device that is online gets it within seconds;
+one that is offline gets it when it next connects, before anything else, unless `expiresInHours`
+passes first.
+
+<Tabs syncKey="lang">
+<TabItem label="C#">
+
+```csharp
+var wipe = await api.WipeDeviceAsync("dev_3swt6f457299btzpw1bxx4wf0q", new WipeDeviceRequest
+{
+    Confirm = "dev_3swt6f457299btzpw1bxx4wf0q",
+    ExpiresInHours = 72,
+    Reason = "Reported stolen, ticket 4821",
+});
+```
+
+Needs OhrTech.Management 2.5.0 or later.
+
+</TabItem>
+<TabItem label="curl">
+
+```sh
+curl https://api.ohrtech.net/v1/devices/dev_3swt6f457299btzpw1bxx4wf0q/wipe \
+  -H "Authorization: Bearer $OHR_TOKEN" -H "Content-Type: application/json" \
+  -d '{"confirm": "dev_3swt6f457299btzpw1bxx4wf0q", "expiresInHours": 72, "reason": "Reported stolen, ticket 4821"}'
+```
+
+</TabItem>
+</Tabs>
+
+```json
+{
+  "wipeId": "tsk_3f3mp3pjjs9t3vdhemwfsa3c69",
+  "deviceId": "dev_3swt6f457299btzpw1bxx4wf0q",
+  "status": "pending",
+  "requestedAt": "2026-11-14T09:12:40Z",
+  "requestedBy": "ops@example.com",
+  "reason": "Reported stolen, ticket 4821",
+  "expiresAt": "2026-11-17T09:12:40Z",
+  "acknowledgedAt": null,
+  "finishedAt": null,
+  "cancelledBy": null,
+  "detail": null
+}
+```
+
+| Field | |
+|---|---|
+| `confirm` | The device's id (`dev_…`) or its IMEI. Required. |
+| `expiresInHours` | How long the wipe waits for a device that is offline: 1 to 168, default 24. Then it expires instead of running days later. |
+| `reason` | Why, for your records: up to 500 characters. |
+
+The device needs OhrTech Agent 1065 or later, which devices get automatically. An older one answers
+409.
+
+## Follow it
+
+`GET /v1/devices/{deviceId}/wipes` lists the device's wipes, newest first (`ListWipesAsync`). A
+wipe's `status`:
+
+| Status | |
+|---|---|
+| `pending` | Waiting for the device. |
+| `wiping` | The device acknowledged it (`acknowledgedAt`) and is erasing itself. This takes about two to three minutes. |
+| `done` | The device enrolled again after it. |
+| `cancelled` | Cancelled before the device got it (`cancelledBy`), or the device was reset another way first. |
+| `expired` | The device did not connect before `expiresAt`. |
+| `failed` | The device did not wipe; `detail` says why. |
+
+Every wipe stays on the record: who asked (`requestedBy`), why, and how it ended.
+
+## Cancel a wipe
+
+Until the device has received it, `DELETE /v1/devices/{deviceId}/wipes/{wipeId}` cancels a wipe
+(`CancelWipeAsync`), answering 204. Once the device has it, it can't be stopped, and the call answers
+409. A device has at most one pending wipe: to change its expiry or reason, cancel it and ask again.
+
+## Before you wipe
+
+- **Give it a way back.** A device that reaches the internet only over Wi-Fi can't enrol again on
+  its own after a wipe. If it is still with someone you trust, wipe it where they can join it to a
+  network afterwards.
+- **A lost device may be offline.** Choose `expiresInHours` for how long a wipe should still happen.
+  It runs the moment the device next connects, so a short expiry may let a device that turns up later
+  keep its data.
+- **Wiping isn't retiring.** A wiped device comes back as your device. For one that is gone for good,
+  also revoke it (`POST /v1/devices/{deviceId}/attestation/revoke`, see
+  [the status list](/device-sdk/server/verify-attestation/#the-status-list)), so its attestations
+  stop verifying.
